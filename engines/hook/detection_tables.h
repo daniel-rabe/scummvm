@@ -29,10 +29,13 @@ const PlainGameDescriptor hookGames[] = {
 const ADGameDescription gameDescriptions[] = {
 	// DOS, 3 x 720K floppies. HOOK.EXE = RNC-packed MZ executable + EJWLIB resource overlay.
 	// One release for five languages: the original picks the text file by the DOS country code.
+	// No file size: the installer appends a 0x112-byte copy-protection block (1655151 bytes
+	// without it) and the original writes its saves into the file; the MD5 of the first 5000
+	// bytes is the same for all of them.
 	{
 		"hook",
 		nullptr,
-		AD_ENTRY1s("HOOK.EXE", "5f24b291ca2a99681dbbfce2963a232e", 1655151),
+		AD_ENTRY1s("HOOK.EXE", "5f24b291ca2a99681dbbfce2963a232e", AD_NO_SIZE),
 		Common::EN_ANY,
 		Common::kPlatformDOS,
 		ADGF_UNSTABLE,
@@ -41,7 +44,7 @@ const ADGameDescription gameDescriptions[] = {
 	{
 		"hook",
 		nullptr,
-		AD_ENTRY1s("HOOK.EXE", "5f24b291ca2a99681dbbfce2963a232e", 1655151),
+		AD_ENTRY1s("HOOK.EXE", "5f24b291ca2a99681dbbfce2963a232e", AD_NO_SIZE),
 		Common::FR_FRA,
 		Common::kPlatformDOS,
 		ADGF_UNSTABLE,
@@ -50,7 +53,7 @@ const ADGameDescription gameDescriptions[] = {
 	{
 		"hook",
 		nullptr,
-		AD_ENTRY1s("HOOK.EXE", "5f24b291ca2a99681dbbfce2963a232e", 1655151),
+		AD_ENTRY1s("HOOK.EXE", "5f24b291ca2a99681dbbfce2963a232e", AD_NO_SIZE),
 		Common::DE_DEU,
 		Common::kPlatformDOS,
 		ADGF_UNSTABLE,
@@ -59,7 +62,7 @@ const ADGameDescription gameDescriptions[] = {
 	{
 		"hook",
 		nullptr,
-		AD_ENTRY1s("HOOK.EXE", "5f24b291ca2a99681dbbfce2963a232e", 1655151),
+		AD_ENTRY1s("HOOK.EXE", "5f24b291ca2a99681dbbfce2963a232e", AD_NO_SIZE),
 		Common::ES_ESP,
 		Common::kPlatformDOS,
 		ADGF_UNSTABLE,
@@ -68,7 +71,7 @@ const ADGameDescription gameDescriptions[] = {
 	{
 		"hook",
 		nullptr,
-		AD_ENTRY1s("HOOK.EXE", "5f24b291ca2a99681dbbfce2963a232e", 1655151),
+		AD_ENTRY1s("HOOK.EXE", "5f24b291ca2a99681dbbfce2963a232e", AD_NO_SIZE),
 		Common::IT_ITA,
 		Common::kPlatformDOS,
 		ADGF_UNSTABLE,
