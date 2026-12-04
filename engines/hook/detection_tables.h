@@ -30,8 +30,9 @@ const ADGameDescription gameDescriptions[] = {
 	// DOS, 3 x 720K floppies. HOOK.EXE = RNC-packed MZ executable + EJWLIB resource overlay.
 	// One release for five languages: the original picks the text file by the DOS country code.
 	// No file size: the installer appends a 0x112-byte copy-protection block (1655151 bytes
-	// without it) and the original writes its saves into the file; the MD5 of the first 5000
-	// bytes is the same for all of them.
+	// as on the disks, 1655425 installed; checked by the original at 091DD, ignored here) and
+	// the original writes its saves into the HOOK.SAV entry of the overlay; the MD5 of the
+	// first 5000 bytes is the same for all of them.
 	{
 		"hook",
 		nullptr,
