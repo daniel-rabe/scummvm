@@ -118,21 +118,35 @@ Common::Error HookEngine::loadSlotData(const byte *data) {
 }
 
 void HookEngine::importOriginalSaves() {
-	// The original's HOOK.SAV in the game folder (C802 format): "HOOK LOAD/SAVE DATA", then
-	// 5 slots of the same bytes as ours. Used slots go to the same ScummVM slots, once per
-	// target, and never over an existing save.
-	if (ConfMan.getBool("original_saves_imported"))
+	// The original keeps its saves inside HOOK.EXE: its file opener (002DA) only searches the
+	// EJWLIB overlay of the EXE, which it opens read/write, and load/save (0C524, 0C678) read and
+	// write the slots of the overlay entry HOOK.SAV in place. (0C802 would create a loose
+	// hook.sav, but the start-up call to it is skipped.) The entry is "HOOK LOAD/SAVE DATA", then
+	// 5 slots of the same bytes as ours. A loose HOOK.SAV in the game folder (e.g. one extracted
+	// by hand) is read instead if present. Used slots go to the same ScummVM slots, once per
+	// target, and never over an existing save. The entry shipped on the disks has 5 empty slots.
+	// (The key was "original_saves_imported" when only a loose HOOK.SAV was read; it is new so
+	// targets started before still import the saves from the EXE once.)
+	static const char *const kImportedKey = "exe_saves_imported";
+	if (ConfMan.getBool(kImportedKey))
 		return;
+	Buffer sav;
 	Common::File f;
-	if (!f.open("HOOK.SAV"))
-		return;
-	char header[19];
-	if (f.read(header, sizeof(header)) != sizeof(header) || memcmp(header, "HOOK LOAD/SAVE DATA", 19))
+	if (f.open("HOOK.SAV")) {
+		sav.resize(f.size());
+		if (f.read(sav.data(), sav.size()) != sav.size())
+			sav.clear();
+	} else if (!_res.load("HOOK.SAV", sav)) {
+		sav.clear();
+	}
+	static const uint kHeaderSize = 19;
+	if (sav.size() < kHeaderSize || memcmp(sav.data(), "HOOK LOAD/SAVE DATA", kHeaderSize))
 		return;
 	for (int slot = 1; slot <= 5; slot++) {
-		byte data[kSaveSize];
-		if (f.read(data, kSaveSize) != kSaveSize)
+		uint32 pos = kHeaderSize + (slot - 1) * kSaveSize;
+		if (pos + kSaveSize > sav.size())
 			break;
+		const byte *data = sav.data() + pos;
 		if (!READ_LE_UINT16(data) || READ_LE_UINT16(data + kSaveSize - 2) != checksum(data))
 			continue;
 		Common::String name = getSaveStateName(slot);
@@ -155,7 +169,7 @@ void HookEngine::importOriginalSaves() {
 		delete out;
 		debugC(1, kDebugScript, "imported HOOK.SAV slot %d", slot);
 	}
-	ConfMan.setBool("original_saves_imported", true);
+	ConfMan.setBool(kImportedKey, true);
 	ConfMan.flushToDisk();
 }
 

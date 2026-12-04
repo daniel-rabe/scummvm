@@ -26,56 +26,43 @@ const PlainGameDescriptor hookGames[] = {
 	{ nullptr, nullptr }
 };
 
+// HOOK.EXE = RNC-packed MZ executable + EJWLIB resource overlay. The MD5 covers the first 5000
+// bytes (the packed executable), which neither the installer nor saving changes.
+//  - 1655151: HOOK.1 + HOOK.2 + HOOK.3 as on the disks.
+//  - 1655425: an installed copy; the installer appends a 0x112-byte machine fingerprint (copy
+//    protection, checked by the original at 091DD, ignored here). The original also writes its
+//    saves into the HOOK.SAV entry of the overlay, so an installed EXE differs from install to
+//    install after the first 5000 bytes, but not in size.
+// One release for five languages: the original picks the text file by the DOS country code.
+#define HOOK_ENTRY(size, lang) \
+	{ \
+		"hook", \
+		nullptr, \
+		AD_ENTRY1s("HOOK.EXE", "5f24b291ca2a99681dbbfce2963a232e", size), \
+		lang, \
+		Common::kPlatformDOS, \
+		ADGF_UNSTABLE, \
+		GUIO4(GUIO_NOSPEECH, GUIO_MIDIADLIB, GUIO_MIDIMT32, GUIO_MIDIGM) \
+	}
+
 const ADGameDescription gameDescriptions[] = {
-	// DOS, 3 x 720K floppies. HOOK.EXE = RNC-packed MZ executable + EJWLIB resource overlay.
-	// One release for five languages: the original picks the text file by the DOS country code.
-	{
-		"hook",
-		nullptr,
-		AD_ENTRY1s("HOOK.EXE", "5f24b291ca2a99681dbbfce2963a232e", 1655151),
-		Common::EN_ANY,
-		Common::kPlatformDOS,
-		ADGF_UNSTABLE,
-		GUIO4(GUIO_NOSPEECH, GUIO_MIDIADLIB, GUIO_MIDIMT32, GUIO_MIDIGM)
-	},
-	{
-		"hook",
-		nullptr,
-		AD_ENTRY1s("HOOK.EXE", "5f24b291ca2a99681dbbfce2963a232e", 1655151),
-		Common::FR_FRA,
-		Common::kPlatformDOS,
-		ADGF_UNSTABLE,
-		GUIO4(GUIO_NOSPEECH, GUIO_MIDIADLIB, GUIO_MIDIMT32, GUIO_MIDIGM)
-	},
-	{
-		"hook",
-		nullptr,
-		AD_ENTRY1s("HOOK.EXE", "5f24b291ca2a99681dbbfce2963a232e", 1655151),
-		Common::DE_DEU,
-		Common::kPlatformDOS,
-		ADGF_UNSTABLE,
-		GUIO4(GUIO_NOSPEECH, GUIO_MIDIADLIB, GUIO_MIDIMT32, GUIO_MIDIGM)
-	},
-	{
-		"hook",
-		nullptr,
-		AD_ENTRY1s("HOOK.EXE", "5f24b291ca2a99681dbbfce2963a232e", 1655151),
-		Common::ES_ESP,
-		Common::kPlatformDOS,
-		ADGF_UNSTABLE,
-		GUIO4(GUIO_NOSPEECH, GUIO_MIDIADLIB, GUIO_MIDIMT32, GUIO_MIDIGM)
-	},
-	{
-		"hook",
-		nullptr,
-		AD_ENTRY1s("HOOK.EXE", "5f24b291ca2a99681dbbfce2963a232e", 1655151),
-		Common::IT_ITA,
-		Common::kPlatformDOS,
-		ADGF_UNSTABLE,
-		GUIO4(GUIO_NOSPEECH, GUIO_MIDIADLIB, GUIO_MIDIMT32, GUIO_MIDIGM)
-	},
+	// DOS, 3 x 720K floppies, as copied from the disks
+	HOOK_ENTRY(1655151, Common::EN_ANY),
+	HOOK_ENTRY(1655151, Common::FR_FRA),
+	HOOK_ENTRY(1655151, Common::DE_DEU),
+	HOOK_ENTRY(1655151, Common::ES_ESP),
+	HOOK_ENTRY(1655151, Common::IT_ITA),
+
+	// DOS, installed with INSTALL.EXE (install fingerprint appended)
+	HOOK_ENTRY(1655425, Common::EN_ANY),
+	HOOK_ENTRY(1655425, Common::FR_FRA),
+	HOOK_ENTRY(1655425, Common::DE_DEU),
+	HOOK_ENTRY(1655425, Common::ES_ESP),
+	HOOK_ENTRY(1655425, Common::IT_ITA),
 
 	AD_TABLE_END_MARKER
 };
+
+#undef HOOK_ENTRY
 
 } // End of namespace Hook
